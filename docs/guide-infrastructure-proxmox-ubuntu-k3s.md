@@ -7,10 +7,10 @@
 > `XXX_PHRASE_SECRETE_XXX`.
 >
 > **Placeholders à remplacer :**
-> <img src="images/placeholder-ip-publique.svg" alt="XXX_IP_PUBLIQUE_XXX" height="18"> : IPv4 publique de la connexion.<br>
-> <img src="images/placeholder-utilisateur-linux.svg" alt="XXX_UTILISATEUR_LINUX_XXX" height="18"> : nom du compte Linux sur la VM.<br>
-> <img src="images/placeholder-phrase-secrete.svg" alt="XXX_PHRASE_SECRETE_XXX" height="18"> : phrase secrète de la clé privée SSH. Ne pas la publier.<br>
-> <img src="images/placeholder-commentaire-cle.svg" alt="XXX_COMMENTAIRE_CLE_XXX" height="18"> : étiquette facultative associée à la clé SSH.
+> <span class="placeholder"><code>XXX_IP_PUBLIQUE_XXX</code></span> : IPv4 publique de la connexion.<br>
+> <span class="placeholder"><code>XXX_UTILISATEUR_LINUX_XXX</code></span> : nom du compte Linux sur la VM.<br>
+> <span class="placeholder"><code>XXX_PHRASE_SECRETE_XXX</code></span> : phrase secrète de la clé privée SSH. Ne pas la publier.<br>
+> <span class="placeholder"><code>XXX_COMMENTAIRE_CLE_XXX</code></span> : étiquette facultative associée à la clé SSH.
 
 ## Sommaire
 

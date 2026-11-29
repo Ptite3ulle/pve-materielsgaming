@@ -10,10 +10,12 @@
 [Profil GitHub](https://github.com/Ptite3ulle) ·
 [Dépôt du projet](https://github.com/Ptite3ulle/pve-materielsgaming)
 
-[![Infrastructure](https://img.shields.io/badge/INFRASTRUCTURE-PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#architecture-laboratoire)
-[![K3s](https://img.shields.io/badge/K3S-3%2F3_READY-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-k3s)
-[![HTTPS](https://img.shields.io/badge/HTTPS-PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-https)
-[![SSH](https://img.shields.io/badge/SSH-TEST_MOBILE_PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-tests-externes)
+[Ouvrir le tutoriel mis en page - menu fixe et placeholders colorés](https://ptite3ulle.github.io/pve-materielsgaming/)
+
+[![Infrastructure](https://img.shields.io/badge/INFRASTRUCTURE-PASS-brightgreen)](https://ptite3ulle.github.io/pve-materielsgaming/guide/#architecture-laboratoire)
+[![K3s](https://img.shields.io/badge/K3S-3%2F3_READY-brightgreen)](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-k3s)
+[![HTTPS](https://img.shields.io/badge/HTTPS-PASS-brightgreen)](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-https)
+[![SSH](https://img.shields.io/badge/SSH-TEST_MOBILE_PASS-brightgreen)](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-tests-externes)
 
 </div>
 
@@ -37,15 +39,17 @@ Proxmox jusqu’aux contrôles du serveur Web, de SSH et du cluster K3s.
 
 > [!IMPORTANT]
 > Les adresses privées du laboratoire sont conservées. L’adresse publique est
-> remplacée par <img src="docs/images/placeholder-ip-publique.svg" alt="XXX_IP_PUBLIQUE_XXX" height="18">.
+> remplacée par `XXX_IP_PUBLIQUE_XXX`.
 > Les identifiants et secrets utilisent des placeholders explicites.
 
 **Repères à remplacer dans les commandes :**
 
-<img src="docs/images/placeholder-ip-publique.svg" alt="XXX_IP_PUBLIQUE_XXX" height="18"> : adresse IPv4 publique du laboratoire.<br>
-<img src="docs/images/placeholder-utilisateur-linux.svg" alt="XXX_UTILISATEUR_LINUX_XXX" height="18"> : nom du compte Linux créé sur la VM.<br>
-<img src="docs/images/placeholder-phrase-secrete.svg" alt="XXX_PHRASE_SECRETE_XXX" height="18"> : phrase secrète de la clé SSH ; ne jamais la publier.<br>
-<img src="docs/images/placeholder-commentaire-cle.svg" alt="XXX_COMMENTAIRE_CLE_XXX" height="18"> : étiquette descriptive facultative donnée à la clé SSH.
+| Placeholder (texte à remplacer) | Signification |
+|---|---|
+| `XXX_IP_PUBLIQUE_XXX` | Adresse IPv4 publique du laboratoire. |
+| `XXX_UTILISATEUR_LINUX_XXX` | Nom du compte Linux créé sur la VM. |
+| `XXX_PHRASE_SECRETE_XXX` | Phrase secrète de la clé SSH ; ne jamais la publier. |
+| `XXX_COMMENTAIRE_CLE_XXX` | Étiquette descriptive facultative donnée à la clé SSH. |
 
 ## Architecture réelle
 
@@ -93,16 +97,16 @@ flowchart TB
 
 | Étape | Sujet | Accès direct |
 |---:|---|---|
-| 1 | Installer Proxmox sur le HPE | [Installation](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-proxmox) |
-| 2 | Créer les quatre VM Ubuntu | [Création des VM](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-vm) |
-| 3 | Relier les VM au LAN avec le bridge Proxmox | [Réseau local](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-reseau-vm) |
-| 4 | Configurer les ports dans la Livebox Orange | [Réseau → NAT/PAT](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-livebox-nat) |
-| 5 | Trouver l’IP publique et demander le DNS à Yug | [IP publique et DNS](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-ip-dns) |
-| 6 | Installer et vérifier Nginx | [Serveur Web](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-nginx) |
-| 7 | Installer Let’s Encrypt et forcer HTTPS | [Certificat HTTPS](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-https) |
-| 8 | Configurer SSH par clé et passphrase | [Sécurité SSH](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-ssh) |
-| 9 | Tester HTTP, HTTPS et SSH depuis la 4G/5G | [Tests externes](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-tests-externes) |
-| 10 | Vérifier les trois nœuds K3s | [Cluster K3s](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-k3s) |
+| 1 | Installer Proxmox sur le HPE | [Installation](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-proxmox) |
+| 2 | Créer les quatre VM Ubuntu | [Création des VM](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-vm) |
+| 3 | Relier les VM au LAN avec le bridge Proxmox | [Réseau local](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-reseau-vm) |
+| 4 | Configurer les ports dans la Livebox Orange | [Réseau NAT/PAT](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-livebox-nat) |
+| 5 | Trouver l’IP publique et demander le DNS à Yug | [IP publique et DNS](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-ip-dns) |
+| 6 | Installer et vérifier Nginx | [Serveur Web](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-nginx) |
+| 7 | Installer Let’s Encrypt et forcer HTTPS | [Certificat HTTPS](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-https) |
+| 8 | Configurer SSH par clé et passphrase | [Sécurité SSH](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-ssh) |
+| 9 | Tester HTTP, HTTPS et SSH depuis la 4G/5G | [Tests externes](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-tests-externes) |
+| 10 | Vérifier les trois nœuds K3s | [Cluster K3s](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-k3s) |
 
 ## Résultats vérifiés
 
