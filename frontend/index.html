@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Materielsgaming Cloud</title>
+    <style>
+      body { max-width: 48rem; margin: 4rem auto; padding: 0 1rem;
+        font: 1rem/1.5 system-ui, sans-serif; color: #182433; }
+      .status { padding: 1rem; border-radius: .5rem; background: #eef3f8; }
+    </style>
+  </head>
+  <body>
+    <h1>Materielsgaming Cloud</h1>
+    <p>Prototype de laboratoire : frontend → API FastAPI.</p>
+    <p id="status" class="status">Vérification de l’API…</p>
+    <script>
+      fetch("/api/health")
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json();
+        })
+        .then((data) => {
+          document.querySelector("#status").textContent =
+            `API ${data.service} : ${data.status}`;
+        })
+        .catch(() => {
+          document.querySelector("#status").textContent =
+            "API indisponible. Vérifier le service et les journaux.";
+        });
+    </script>
+  </body>
+</html>

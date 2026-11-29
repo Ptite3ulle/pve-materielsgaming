@@ -1,0 +1,17 @@
+services:
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    expose:
+      - "8000"
+
+  frontend:
+    image: nginx:alpine
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
