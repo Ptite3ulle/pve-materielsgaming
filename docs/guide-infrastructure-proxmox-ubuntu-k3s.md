@@ -1,3 +1,9 @@
+---
+layout: default
+title: Tutoriel complet
+permalink: /guide/
+---
+
 # Déployer un laboratoire Proxmox avec VM Ubuntu, accès Web et SSH
 
 > Guide pédagogique basé sur le laboratoire HPE du projet. Les adresses privées
