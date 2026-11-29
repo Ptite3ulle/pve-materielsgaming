@@ -54,22 +54,21 @@ Le serveur HPE est raccordé directement à la Livebox Orange par câble Etherne
 Proxmox relie ensuite les VM au réseau local à l’aide de son bridge réseau.
 
 ```mermaid
-%%{init: {"flowchart": {"useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 42, "padding": 32, "diagramPadding": 38}, "themeVariables": {"fontSize": "24px"}}}%%
 flowchart TB
-    Internet["Internet"] --> Livebox["Livebox Orange<br/>192.168.1.1"]
+    Internet["Internet"] --> Livebox["Livebox Orange"]
     Livebox -->|"Ethernet LAN"| Proxmox
 
     subgraph HPE["Serveur physique HPE"]
         direction TB
-        Proxmox["Proxmox VE<br/>192.168.1.10"]
+        Proxmox["Proxmox VE"]
         subgraph VMs["VM hébergées par Proxmox"]
             direction TB
-            Web["ubuntu-web<br/>192.168.1.14"]
-            subgraph K3s["Cluster K3s - trois VM"]
-                direction TB
-                K1["k3s-1<br/>192.168.1.11"]
-                K2["k3s-2<br/>192.168.1.12"]
-                K3["k3s-3<br/>192.168.1.13"]
+            Web["VM ubuntu-web"]
+            subgraph K3s["Cluster K3s"]
+                direction LR
+                K1["VM k3s-1"]
+                K2["VM k3s-2"]
+                K3["VM k3s-3"]
             end
         end
         Proxmox --> VMs
