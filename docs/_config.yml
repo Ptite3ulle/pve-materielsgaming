@@ -1,0 +1,5 @@
+title: "Projet Cloud Computing - Materielsgaming"
+description: "Tutoriel pas à pas du laboratoire Proxmox, Livebox Orange, Ubuntu et K3s"
+url: "https://ptite3ulle.github.io"
+baseurl: "/pve-materielsgaming"
+markdown: kramdown

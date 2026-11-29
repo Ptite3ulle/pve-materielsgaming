@@ -1,10 +1,10 @@
 <div align="center">
 
-# Projet Cloud - Materielsgaming
+# Projet Cloud Computing - Materielsgaming
 
-### Infrastructure systèmes & réseaux - tutoriel et dossier de preuves
+### Infrastructure systèmes & réseaux - dossier de preuves
 
-**Benoît C.**  
+**Benoît CARRIC**  
 **B3 SRC 2026-2027 - Sup de Vinci**
 
 [Profil GitHub](https://github.com/Ptite3ulle) ·

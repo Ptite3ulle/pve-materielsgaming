@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.title }} - {{ site.title }}</title>
+    <meta name="description" content="{{ site.description }}">
+    <link rel="stylesheet" href="{{ site.baseurl }}/assets/site.css">
+    <script defer src="{{ site.baseurl }}/assets/site.js"></script>
+  </head>
+  <body id="top">
+    <header class="topbar">
+      <a class="site-name" href="{{ site.baseurl }}/">Projet Cloud Computing - Materielsgaming</a>
+      <span class="author">Benoît C. - B3 SRC 2026-2027 - Sup de Vinci</span>
+    </header>
+
+    <div class="page-grid">
+      <aside class="sidebar" aria-label="Navigation du tutoriel">
+        <a class="home-link" href="{{ site.baseurl }}/">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Accueil du projet</span>
+        </a>
+        <p class="nav-title">Sommaire de l’atelier</p>
+        <nav>
+          <a class="architecture-link" href="{{ site.baseurl }}/guide/#architecture-laboratoire"><span class="nav-mark">⌘</span><span>Architecture</span></a>
+          <a href="{{ site.baseurl }}/guide/#etape-proxmox"><span class="nav-number">01</span><span>Installer Proxmox</span></a>
+          <a href="{{ site.baseurl }}/guide/#etape-vm"><span class="nav-number">02</span><span>Créer les VM</span></a>
+          <a href="{{ site.baseurl }}/guide/#etape-reseau-vm"><span class="nav-number">03</span><span>Réseau et bridge</span></a>
+          <a href="{{ site.baseurl }}/guide/#etape-livebox-nat"><span class="nav-number">04</span><span>Livebox NAT/PAT</span></a>
+          <a href="{{ site.baseurl }}/guide/#etape-ip-dns"><span class="nav-number">05</span><span>IP publique et DNS</span></a>
+          <a href="{{ site.baseurl }}/guide/#etape-nginx"><span class="nav-number">06</span><span>Serveur Nginx</span></a>
+          <a href="{{ site.baseurl }}/guide/#etape-https"><span class="nav-number">07</span><span>Certificat HTTPS</span></a>
+          <a href="{{ site.baseurl }}/guide/#etape-ssh"><span class="nav-number">08</span><span>SSH par clé</span></a>
+          <a href="{{ site.baseurl }}/guide/#etape-tests-externes"><span class="nav-number">09</span><span>Tests externes</span></a>
+          <a href="{{ site.baseurl }}/guide/#etape-k3s"><span class="nav-number">10</span><span>Cluster K3s</span></a>
+        </nav>
+        <a class="back-top" href="#top">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+          <span>Retour en haut</span>
+        </a>
+      </aside>
+
+      <main class="content">
+        <div class="breadcrumb">
+          <a href="{{ site.baseurl }}/">Accueil</a>
+          <span aria-hidden="true">/</span>
+          <span>{{ page.title }}</span>
+        </div>
+        {{ content }}
+        <nav class="step-pager" aria-label="Navigation entre les étapes">
+          <a id="previous-step" href="{{ site.baseurl }}/">
+            <svg class="pager-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg>
+            <span class="pager-label">Accueil</span>
+          </a>
+          <a href="#top">
+            <svg class="pager-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+            <span class="pager-label">Haut de page</span>
+          </a>
+          <a id="next-step" href="{{ site.baseurl }}/guide/#etape-proxmox">
+            <span class="pager-label">Étape suivante</span>
+            <svg class="pager-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6m6 6H3"/></svg>
+          </a>
+        </nav>
+      </main>
+    </div>
+  </body>
+</html>
