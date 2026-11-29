@@ -1,129 +1,146 @@
-﻿<div align="center">
+<div align="center">
 
-# Projet Cloud â€” Materielsgaming
+# Projet Cloud — Materielsgaming
 
-### Infrastructure systÃ¨mes & rÃ©seaux Â· dossier de projet
+### Infrastructure systèmes & réseaux · tutoriel et dossier de preuves
 
-**B3 SRC 2026â€“2027 Â· Sup de Vinci**
+**B3 SRC 2026–2027 · Sup de Vinci**
 
-[Profil GitHub : Ptite3ulle](https://github.com/Ptite3ulle) Â·
-[DÃ©pÃ´t du projet](https://github.com/Ptite3ulle/pve-materielsgaming)
+[Profil GitHub](https://github.com/Ptite3ulle) ·
+[Dépôt du projet](https://github.com/Ptite3ulle/pve-materielsgaming)
 
-[![Infrastructure](https://img.shields.io/badge/INFRASTRUCTURE-PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md)
-[![Cluster K3s](https://img.shields.io/badge/K3S-3%2F3_READY-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#10-comprendre-et-vÃ©rifier-le-cluster-k3s)
-[![HTTPS](https://img.shields.io/badge/HTTPS-PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#7-protÃ©ger-le-site-avec-lets-encrypt-et-https)
-[![SSH](https://img.shields.io/badge/SSH-TEST_MOBILE_PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#9-tester-laccÃ¨s-depuis-le-rÃ©seau-mobile)
-[![Renouvellement TLS](https://img.shields.io/badge/TLS-DRY--RUN_PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#7-protÃ©ger-le-site-avec-lets-encrypt-et-https)
+[![Infrastructure](https://img.shields.io/badge/INFRASTRUCTURE-PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#architecture-laboratoire)
+[![K3s](https://img.shields.io/badge/K3S-3%2F3_READY-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-k3s)
+[![HTTPS](https://img.shields.io/badge/HTTPS-PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-https)
+[![SSH](https://img.shields.io/badge/SSH-TEST_MOBILE_PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-tests-externes)
 
 </div>
 
 <p align="center">
-  <sub>Tableau de bord â€” sÃ©lectionner un statut pour consulter le guide correspondant</sub>
+  <sub>Menu du tutoriel — chaque lien ouvre directement l’étape correspondante</sub>
 </p>
 
 ---
 
-## Vue dâ€™ensemble
+## Présentation
 
-Ce projet documente le raccordement direct du serveur HPE Ã  la Livebox Orange,
-puis la mise en place et les vÃ©rifications de lâ€™infrastructure auto-hÃ©bergÃ©e
-pour Materielsgaming.
+Ce dépôt explique, pas à pas, la mise en place du laboratoire Materielsgaming :
+du serveur HPE et de Proxmox jusqu’aux tests Web, SSH et K3s réalisés depuis le
+réseau local et Internet.
 
-**PrÃ©parer â†’ Configurer â†’ SÃ©curiser â†’ Tester â†’ Documenter**
-
-| Environnement | RÃ´le dans le projet |
-|---|---|
-| **HPE avec Proxmox VE** | Serveur raccordÃ© directement Ã  la Livebox Orange par Ethernet ; il hÃ©berge quatre VM Ubuntu, le stockage ZFS, lâ€™accÃ¨s Web sÃ©curisÃ© et le cluster K3s. |
+**Installer → Raccorder → Sécuriser → Tester → Vérifier**
 
 > [!IMPORTANT]
-> Les adresses privÃ©es du laboratoire sont conservÃ©es. Lâ€™adresse IP publique est
-> remplacÃ©e par `<ADRESSE_PUBLIC>`. Les identifiants, mots de passe, courriels,
-> clÃ©s privÃ©es, phrases secrÃ¨tes et jetons ne sont pas publiÃ©s.
+> Les adresses privées du laboratoire sont conservées. L’adresse publique est
+> remplacée par `XXX_IP_PUBLIQUE_XXX`. Les identifiants et secrets utilisent des
+> placeholders explicites, par exemple `XXX_UTILISATEUR_LINUX_XXX`.
 
-## Architecture et adressage
+## Architecture réelle
 
-### HÃ´te Proxmox et VM
-
-| Machine | Adresse IPv4 privÃ©e | Fonction |
-|---|---|---|
-| Proxmox VE | `192.168.1.10` | Hyperviseur sur le serveur HPE |
-| `k3s-1` | `192.168.1.11` | Serveur K3s et membre etcd |
-| `k3s-2` | `192.168.1.12` | Serveur K3s et membre etcd |
-| `k3s-3` | `192.168.1.13` | Serveur K3s et membre etcd |
-| `ubuntu-web` | `192.168.1.14` | Nginx, HTTPS et point dâ€™entrÃ©e SSH |
-| Livebox Orange | `192.168.1.1` | Passerelle du rÃ©seau local |
+La **Livebox Orange** est la box Internet. Le **HPE** est le serveur physique.
+**Proxmox VE est installé sur le HPE** et héberge les quatre machines virtuelles
+Ubuntu.
 
 ```mermaid
-flowchart TD
-    Internet --> Box[Livebox Orange<br/>redirections ciblÃ©es]
-    Box --> Web[ubuntu-web<br/>Nginx + HTTPS + SSH]
-    Web -. tunnel SSH .-> PVE[Proxmox VE<br/>HPE]
-    PVE --> K1[k3s-1<br/>server + etcd]
-    PVE --> K2[k3s-2<br/>server + etcd]
-    PVE --> K3[k3s-3<br/>server + etcd]
-    K1 --- K2
-    K2 --- K3
-    K3 --- K1
+flowchart TB
+    Internet[Internet / réseau mobile] --> Livebox[Livebox Orange]
+    Livebox -->|Câble Ethernet LAN| PVE
+    Livebox -->|NAT/PAT TCP 22, 80, 443| Web
+
+    subgraph HPE["Serveur physique HPE"]
+        PVE["Proxmox VE<br/>192.168.1.10"]
+        subgraph VMs["VM hébergées par Proxmox"]
+            Web["ubuntu-web<br/>192.168.1.14<br/>Nginx, HTTPS, SSH"]
+            K1["k3s-1<br/>192.168.1.11"]
+            K2["k3s-2<br/>192.168.1.12"]
+            K3["k3s-3<br/>192.168.1.13"]
+        end
+        PVE --> Web
+        PVE --> K1
+        PVE --> K2
+        PVE --> K3
+        K1 --- K2
+        K2 --- K3
+        K3 --- K1
+    end
+
+    Admin["Poste d’administration"] -. "SSH par clé et tunnel vers Proxmox" .-> Web
+    Web -. "tunnel vers l’interface 8006" .-> PVE
 ```
 
-Les trois VM K3s ont chacune 2 vCPU, 8 Gio de mÃ©moire et un disque systÃ¨me de
-50 Gio sur `local-zfs`. Elles partagent le mÃªme hÃ´te physique : le cluster ne
-reprÃ©sente pas trois serveurs physiques indÃ©pendants.
+| Élément | Adresse privée | Rôle |
+|---|---|---|
+| Livebox Orange | `192.168.1.1` | Passerelle et redirections NAT/PAT |
+| Serveur HPE / Proxmox VE | `192.168.1.10` | Hôte physique et hyperviseur |
+| `k3s-1` | `192.168.1.11` | Nœud K3s |
+| `k3s-2` | `192.168.1.12` | Nœud K3s |
+| `k3s-3` | `192.168.1.13` | Nœud K3s |
+| `ubuntu-web` | `192.168.1.14` | Serveur Web et accès SSH |
 
-## Navigation
+## Menu du tutoriel
 
-| Partie | Contenu |
+| Étape | Sujet | Accès direct |
+|---:|---|---|
+| 1 | Installer Proxmox sur le HPE | [Installation](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-proxmox) |
+| 2 | Créer les quatre VM Ubuntu | [Création des VM](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-vm) |
+| 3 | Relier les VM au LAN avec le bridge Proxmox | [Réseau local](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-reseau-vm) |
+| 4 | Configurer les ports dans la Livebox Orange | [Réseau → NAT/PAT](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-livebox-nat) |
+| 5 | Trouver l’IP publique et demander le DNS à Yug | [IP publique et DNS](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-ip-dns) |
+| 6 | Installer et vérifier Nginx | [Serveur Web](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-nginx) |
+| 7 | Installer Let’s Encrypt et forcer HTTPS | [Certificat HTTPS](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-https) |
+| 8 | Configurer SSH par clé et passphrase | [Sécurité SSH](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-ssh) |
+| 9 | Tester HTTP, HTTPS et SSH depuis la 4G/5G | [Tests externes](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-tests-externes) |
+| 10 | Vérifier les trois nœuds K3s | [Cluster K3s](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#etape-k3s) |
+
+## Résultats vérifiés
+
+| Contrôle | Résultat |
 |---|---|
-| [01 â€” Architecture](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#objectif-et-architecture) | HPE, Livebox Orange, machines et adresses privÃ©es |
-| [02 â€” Proxmox et stockage](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#1-installer-proxmox) | Installation, pool ZFS et VM |
-| [03 â€” RÃ©seau local](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#3-raccorder-les-vm-au-rÃ©seau-local) | CÃ¢ble Ethernet, bridge Proxmox et contrÃ´les rÃ©seau |
-| [04 â€” Redirections Orange](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#4-configurer-les-redirections-de-ports) | Emplacement NAT/PAT dans lâ€™interface Livebox |
-| [05 â€” DNS, Nginx et HTTPS](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#5-relever-ladresse-ip-publique-et-demander-un-sous-domaine) | DNS, serveur Web, certificat et redirection |
-| [06 â€” SSH](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#8-sÃ©curiser-ssh-avec-des-clÃ©s) | AccÃ¨s par clÃ© et tunnel dâ€™administration |
-| [07 â€” K3s](docs/guide-infrastructure-proxmox-ubuntu-k3s.md#10-comprendre-et-vÃ©rifier-le-cluster-k3s) | Trois serveurs, etcd et contrÃ´les du cluster |
-| [08 â€” Guide complet](docs/guide-infrastructure-proxmox-ubuntu-k3s.md) | Tutoriel pas Ã  pas |
+| Pool ZFS `s3data` | RAIDZ2 chiffré, pool en ligne |
+| Cluster K3s | Trois nœuds `Ready` |
+| Livebox Orange | Redirections TCP 22, 80 et 443 vers `ubuntu-web` |
+| Nginx | Réponse HTTP locale |
+| HTTPS | HTTP `301` vers HTTPS, puis HTTPS `200` |
+| Test en 4G/5G | Page HTTPS et cadenas visibles |
+| SSH externe | Connexion par clé via partage mobile |
+| Certificat | Simulation de renouvellement `certbot renew --dry-run` réussie |
+| Ping externe | Réponses `4/4` pour les sondes affichant un résultat ; le Ping teste ICMP, pas les ports TCP |
 
-## Recette de lâ€™infrastructure
+## Quelques commandes du tutoriel
 
-| ContrÃ´le | RÃ©sultat observÃ© |
-|---|---|
-| Pool de stockage `s3data` | RAIDZ2 chiffrÃ©, pool en ligne |
-| NÅ“uds K3s | 3 nÅ“uds `Ready` |
-| RÃ©seau local des nÅ“uds | Communication vÃ©rifiÃ©e |
-| Nginx | Service actif et rÃ©ponse HTTP locale |
-| DNS et redirections Livebox | Nom DNS rÃ©solu ; TCP 22, 80 et 443 dirigÃ©s vers `ubuntu-web` |
-| Redirection HTTP â†’ HTTPS | **PASS â€” HTTP 301** |
-| RÃ©ponse HTTPS | **PASS â€” HTTP 200, certificat acceptÃ©** |
-| Test Web en 4G/5G | **PASS â€” HTTPS et cadenas visibles** |
-| Test SSH via partage mobile | **PASS** |
-| Ping externe multi-sites | **4/4 rÃ©ponses pour les sondes affichant un rÃ©sultat** |
-| Renouvellement du certificat | **PASS â€” `certbot renew --dry-run`** |
+Sur Ubuntu, pour afficher l’adresse IPv4 publique :
 
-Les dÃ©tails et commandes de contrÃ´le sont dans le
-[guide dâ€™infrastructure](docs/guide-infrastructure-proxmox-ubuntu-k3s.md).
+```bash
+curl -4 https://api.ipify.org
+```
 
-## Conclusion
+Sur `ubuntu-web`, pour tester la simulation de renouvellement du certificat :
 
-Le laboratoire Proxmox est opÃ©rationnel : il hÃ©berge quatre VM Ubuntu, dont un
-serveur Web sÃ©curisÃ© en HTTPS et trois nÅ“uds K3s. Les tests dâ€™accÃ¨s Web et SSH
-depuis le rÃ©seau mobile ainsi que la simulation de renouvellement TLS ont rÃ©ussi.
+```bash
+sudo certbot renew --dry-run
+```
+
+Sur un nœud K3s, pour vérifier l’état du cluster :
+
+```bash
+sudo k3s kubectl get nodes -o wide
+```
+
+Le [guide complet](docs/guide-infrastructure-proxmox-ubuntu-k3s.md) précise où
+lancer chaque commande, le résultat attendu et les contrôles associés.
+
+## Sécurité
+
+- La clé privée SSH reste sur le poste ; seule la clé publique est installée sur
+  le serveur.
+- Ne pas publier de mot de passe, phrase secrète, jeton, clé privée ni fichier
+  `.env`.
+- Ne pas rediriger vers Internet Proxmox `8006`, MySQL, S3 ou l’API Kubernetes.
+- Remplacer l’IP publique par `XXX_IP_PUBLIQUE_XXX` dans tout document public.
 
 <div align="center">
 
-[![Recette infrastructure](https://img.shields.io/badge/RECETTE-PASS-brightgreen)](docs/guide-infrastructure-proxmox-ubuntu-k3s.md)
-
-[â†‘ Retour en haut](#projet-cloud--materielsgaming) Â·
-[Guide pas Ã  pas â†’](docs/guide-infrastructure-proxmox-ubuntu-k3s.md)
+[↑ Retour en haut](#projet-cloud--materielsgaming) ·
+[Ouvrir le guide pas à pas →](docs/guide-infrastructure-proxmox-ubuntu-k3s.md)
 
 </div>
-
-## SÃ©curitÃ©
-
-- Ne pas rediriger vers Internet lâ€™interface Proxmox `8006`, MySQL, S3 ou lâ€™API
-  Kubernetes.
-- La clÃ© privÃ©e SSH reste sur le poste de son propriÃ©taire ; seule la clÃ©
-  publique est installÃ©e sur le serveur.
-- Ne pas publier de mot de passe, courriel personnel, jeton, clÃ© privÃ©e, phrase
-  secrÃ¨te ou fichier `.env`.
-- Remplacer toute adresse IPv4 publique par `<ADRESSE_PUBLIC>`.
-

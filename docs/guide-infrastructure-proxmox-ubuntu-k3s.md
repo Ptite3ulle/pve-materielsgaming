@@ -2,27 +2,28 @@
 
 > Guide pédagogique basé sur le laboratoire HPE du projet. Les adresses privées
 > sont conservées pour rendre les exemples concrets. L’adresse IP publique est
-> notée `<ADRESSE_PUBLIC>` ; les noms de comptes, mots de passe, courriels, clés
-> privées, phrases secrètes et jetons restent remplacés par `XXXXX`.
-> `MON_PROFILE` est un repère pour un lien vers un profil GitHub.
+> notée `XXX_IP_PUBLIQUE_XXX`. Les identifiants et valeurs secrètes utilisent
+> des placeholders explicites, par exemple `XXX_UTILISATEUR_LINUX_XXX` ou
+> `XXX_PHRASE_SECRETE_XXX`.
 
 ## Sommaire
 
-- [Objectif et architecture](#objectif-et-architecture)
+- [Objectif et architecture](#architecture-laboratoire)
 - [Vocabulaire](#vocabulaire)
 - [Légende des validations](#légende-des-validations)
-- [1. Installer Proxmox](#1-installer-proxmox)
-- [2. Créer les quatre VM](#2-créer-les-quatre-vm)
-- [3. Raccorder les VM au réseau local](#3-raccorder-les-vm-au-réseau-local)
-- [4. Configurer les redirections de ports](#4-configurer-les-redirections-de-ports)
-- [5. Relever l’adresse IP publique et demander un sous-domaine](#5-relever-ladresse-ip-publique-et-demander-un-sous-domaine)
-- [6. Installer et tester le serveur Web](#6-installer-et-tester-le-serveur-web)
-- [7. Protéger le site avec Let's Encrypt et HTTPS](#7-protéger-le-site-avec-lets-encrypt-et-https)
-- [8. Sécuriser SSH avec des clés](#8-sécuriser-ssh-avec-des-clés)
-- [9. Tester l’accès depuis le réseau mobile](#9-tester-laccès-depuis-le-réseau-mobile)
-- [10. Comprendre et vérifier le cluster K3s](#10-comprendre-et-vérifier-le-cluster-k3s)
+- [1. Installer Proxmox](#etape-proxmox)
+- [2. Créer les quatre VM](#etape-vm)
+- [3. Raccorder les VM au réseau local](#etape-reseau-vm)
+- [4. Configurer la Livebox Orange](#etape-livebox-nat)
+- [5. Relever l’IP publique et demander le sous-domaine](#etape-ip-dns)
+- [6. Installer Nginx](#etape-nginx)
+- [7. Installer Let's Encrypt et forcer HTTPS](#etape-https)
+- [8. Sécuriser SSH par clé](#etape-ssh)
+- [9. Tester depuis le réseau mobile](#etape-tests-externes)
+- [10. Vérifier le cluster K3s](#etape-k3s)
 - [Sécurité avant publication](#sécurité-avant-publication)
 
+<a id="architecture-laboratoire"></a>
 ## Objectif et architecture
 
 Le laboratoire décrit ici utilise un serveur physique HPE avec Proxmox VE et
@@ -41,20 +42,30 @@ Le serveur HPE est raccordé directement à la Livebox Orange par câble Etherne
 Proxmox relie ensuite les VM au réseau local à l’aide de son bridge réseau.
 
 ```mermaid
-flowchart TD
-    WAN[Internet / réseau mobile]
-    BOX[Livebox Orange<br/>NAT : SSH, HTTP, HTTPS]
-    WEB[ubuntu-web<br/>Nginx + point d'entrée SSH]
-    PVE[Proxmox<br/>administration via tunnel SSH]
-    K1[k3s-1<br/>server + etcd]
-    K2[k3s-2<br/>server + etcd]
-    K3[k3s-3<br/>server + etcd]
-    WAN --> BOX --> WEB
-    WEB -. tunnel SSH .-> PVE
-    WEB -. réseau local .-> K1
-    K1 --- K2
-    K2 --- K3
-    K3 --- K1
+flowchart TB
+    Internet[Internet / réseau mobile] --> Livebox[Livebox Orange]
+    Livebox -->|Câble Ethernet| Proxmox
+    Livebox -->|NAT/PAT TCP 22, 80, 443| Web
+
+    subgraph HPE["Serveur physique HPE"]
+        Proxmox["Proxmox VE<br/>192.168.1.10"]
+        subgraph VMs["VM hébergées par Proxmox"]
+            Web["ubuntu-web<br/>192.168.1.14<br/>Nginx + HTTPS + SSH"]
+            K1["k3s-1<br/>192.168.1.11<br/>K3s + etcd"]
+            K2["k3s-2<br/>192.168.1.12<br/>K3s + etcd"]
+            K3["k3s-3<br/>192.168.1.13<br/>K3s + etcd"]
+        end
+        Proxmox --> Web
+        Proxmox --> K1
+        Proxmox --> K2
+        Proxmox --> K3
+        K1 --- K2
+        K2 --- K3
+        K3 --- K1
+    end
+
+    Admin["PC d’administration"] -->|SSH par clé / tunnel| Web
+    Web -. "Tunnel vers l’interface Proxmox 8006" .-> Proxmox
 ```
 
 Les réglages de ressources ci-dessous sont ceux des trois VM K3s du laboratoire,
@@ -86,8 +97,8 @@ pas une règle universelle pour toutes les VM.
 1. Suivre les étapes dans l’ordre. Les adresses `192.168.1.x` correspondent au
    réseau de ce laboratoire ; les remplacer seulement si le réseau local est
    différent.
-2. Remplacer `<ADRESSE_PUBLIC>` par sa propre IPv4 publique et `XXXXX` par ses
-   propres identifiants ou valeurs secrètes.
+2. Remplacer `XXX_IP_PUBLIQUE_XXX` par son IPv4 publique et les placeholders
+   explicites par les valeurs adaptées.
 3. Ne jamais recopier dans GitHub une vraie clé, un mot de passe, un jeton, une
    phrase secrète ou une adresse personnelle.
 4. Les résultats annoncés dans ce guide correspondent aux contrôles réalisés
@@ -110,8 +121,8 @@ Ne copie pas une sortie de terminal comme si c’était une commande.
 | Où tu te trouves | Comment le reconnaître | Exemples de commandes |
 | --- | --- | --- |
 | PowerShell sur le PC Windows | L’invite ressemble à `PS C:\...>` | `ssh`, `ssh-keygen`, commandes Windows |
-| Terminal SSH de `ubuntu-web` | L’invite ressemble à `XXXXX@ubuntu-web:~$` | `sudo apt`, `nginx`, `certbot`, `curl` |
-| Terminal SSH d’un nœud K3s | L’invite ressemble à `XXXXX@k3s-1:~$` | `sudo k3s kubectl`, commandes K3s |
+| Terminal SSH de `ubuntu-web` | L’invite ressemble à `XXX_UTILISATEUR_LINUX_XXX@ubuntu-web:~$` | `sudo apt`, `nginx`, `certbot`, `curl` |
+| Terminal SSH d’un nœud K3s | L’invite ressemble à `XXX_UTILISATEUR_LINUX_XXX@k3s-1:~$` | `sudo k3s kubectl`, commandes K3s |
 | Interface Proxmox | Page Web de gestion de l’hyperviseur | Création et réglage des VM |
 | Interface Livebox Orange | Page Web d’administration de la Livebox | Redirections NAT des ports |
 
@@ -127,12 +138,13 @@ Ne copie pas une sortie de terminal comme si c’était une commande.
 | Cluster | Les trois serveurs K3s sont `Ready`. |
 | Renouvellement TLS | La simulation `certbot renew --dry-run` a réussi sur `ubuntu-web`. |
 
+<a id="etape-proxmox"></a>
 ## 1. Installer Proxmox
 
 ### Procédure
 
 La procédure générale ci-dessous décrit l’installation effectuée sur le HPE.
-Les valeurs confidentielles restent remplacées par `XXXXX`.
+Les valeurs confidentielles sont remplacées par des placeholders explicites.
 
 1. Télécharger l’ISO officielle de Proxmox VE et créer un support d’installation.
 2. Démarrer le serveur physique sur ce support.
@@ -165,6 +177,7 @@ Les valeurs confidentielles restent remplacées par `XXXXX`.
 > La phrase secrète ZFS n’est pas dans ce document : la conserver dans un
 > gestionnaire de mots de passe et disposer d’une copie de récupération sûre.
 
+<a id="etape-vm"></a>
 ## 2. Créer les quatre VM
 
 ### Création depuis l’interface Proxmox
@@ -201,6 +214,7 @@ systemctl is-active ssh
 Ces commandes permettent de voir les interfaces et adresses, la passerelle et
 l’état du serveur SSH.
 
+<a id="etape-reseau-vm"></a>
 ## 3. Raccorder les VM au réseau local
 
 Dans Proxmox, la carte réseau virtuelle de chaque VM est rattachée au bridge
@@ -221,6 +235,7 @@ ping -c 2 192.168.1.11
 
 Depuis `k3s-3`, les pings vers `k3s-1` et `k3s-2` ont répondu sans perte.
 
+<a id="etape-livebox-nat"></a>
 ## 4. Configurer les redirections de ports
 
 Une redirection NAT envoie un port reçu par la Livebox vers l’adresse d’une VM.
@@ -261,13 +276,14 @@ SSH.
 22, 80 et 443 activées vers `ubuntu-web`. Le certificat HTTPS et la redirection
 vers HTTPS ont également été configurés et vérifiés (étape 7).
 
+<a id="etape-ip-dns"></a>
 ## 5. Relever l’adresse IP publique et demander un sous-domaine
 
 ### Résultat observé dans ce laboratoire
 
 Le nom `bensup2vinci.materielsgaming.com` a été comparé à l’adresse IPv4 publique
 observée depuis `ubuntu-web`. Les deux correspondaient. L’adresse publique est
-notée `<ADRESSE_PUBLIC>` dans le guide.
+notée `XXX_IP_PUBLIQUE_XXX` dans le guide.
 
 ### Procédure
 
@@ -281,9 +297,9 @@ notée `<ADRESSE_PUBLIC>` dans le guide.
 
    La commande renvoie uniquement l’adresse IPv4 publique. La comparer avec
    l’adresse WAN affichée dans la Livebox.
-3. Envoyer cette adresse à la personne qui gère le DNS, avec le sous-domaine
+3. Envoyer cette adresse à **Yug**, qui gère le DNS, avec le sous-domaine
    souhaité.
-4. Demander la création d’un enregistrement DNS de type `A` pointant vers
+4. Lui demander la création d’un enregistrement DNS de type `A` pointant vers
    l’adresse publique.
 5. Vérifier la résolution DNS depuis un terminal :
 
@@ -295,13 +311,14 @@ notée `<ADRESSE_PUBLIC>` dans le guide.
 
 Exemple de message, à compléter sans publier ses informations personnelles :
 
-> Bonjour, peux-tu créer l’enregistrement DNS
-> `bensup2vinci.materielsgaming.com` de type `A` vers `<ADRESSE_PUBLIC>` ?
+> Bonjour Yug, peux-tu créer l’enregistrement DNS
+> `bensup2vinci.materielsgaming.com` de type `A` vers `XXX_IP_PUBLIQUE_XXX` ?
 > Merci.
 
 **Confidentialité :** l’IP publique de la connexion est remplacée par
-`<ADRESSE_PUBLIC>`. Le nom DNS du projet est public et apparaît dans les exemples.
+`XXX_IP_PUBLIQUE_XXX`. Le nom DNS du projet est public et apparaît dans les exemples.
 
+<a id="etape-nginx"></a>
 ## 6. Installer et tester le serveur Web
 
 Sur `ubuntu-web`, Nginx a été installé et démarré :
@@ -326,6 +343,7 @@ Depuis un navigateur sur le réseau local, la page d’accueil Nginx a égalemen
 été affichée à l’adresse `192.168.1.11`, avant le déplacement de `ubuntu-web`
 vers `192.168.1.14`.
 
+<a id="etape-https"></a>
 ## 7. Protéger le site avec Let's Encrypt et HTTPS
 
 ### Configuration réalisée et vérifiée
@@ -398,6 +416,7 @@ La commande a été exécutée dans une session SSH sur Ubuntu, et non dans
 PowerShell. L’option `--dry-run` simule un renouvellement ; elle ne remplace pas
 le certificat de production.
 
+<a id="etape-ssh"></a>
 ## 8. Sécuriser SSH avec des clés
 
 ### Principe
@@ -413,7 +432,7 @@ le certificat de production.
 Dans PowerShell :
 
 ```powershell
-ssh-keygen -t ed25519 -a 64 -C "XXXXX"
+ssh-keygen -t ed25519 -a 64 -C "XXX_COMMENTAIRE_CLE_XXX"
 ```
 
 Définir une phrase secrète lorsque le programme la demande. Afficher uniquement
@@ -428,26 +447,24 @@ la clé privée : il ne quitte pas le PC.
 
 ### Ajouter la clé publique au compte Linux
 
-La procédure ci-dessous est la méthode documentée pour créer un accès
-individuel. Les connexions par clé ont été vérifiées sur les nœuds K3s ; cette
-procédure d’ajout n’est pas présentée comme réalisée pour le compte de chaque
-membre.
+La procédure ci-dessous montre comment ajouter une clé publique au compte Linux
+qui doit se connecter. La clé privée et sa phrase secrète restent sur le poste.
 
 Depuis une session d’administration autorisée sur la VM :
 
 ```bash
-sudo adduser --disabled-password --gecos "" XXXXX
-sudo install -d -m 700 -o XXXXX -g XXXXX /home/XXXXX/.ssh
-sudo nano /home/XXXXX/.ssh/authorized_keys
+sudo adduser --disabled-password --gecos "" XXX_UTILISATEUR_LINUX_XXX
+sudo install -d -m 700 -o XXX_UTILISATEUR_LINUX_XXX -g XXX_UTILISATEUR_LINUX_XXX /home/XXX_UTILISATEUR_LINUX_XXX/.ssh
+sudo nano /home/XXX_UTILISATEUR_LINUX_XXX/.ssh/authorized_keys
 ```
 
 Coller la ligne publique complète dans `authorized_keys`, enregistrer, puis
 appliquer les permissions :
 
 ```bash
-sudo chown XXXXX:XXXXX /home/XXXXX/.ssh/authorized_keys
-sudo chmod 600 /home/XXXXX/.ssh/authorized_keys
-sudo ssh-keygen -lf /home/XXXXX/.ssh/authorized_keys
+sudo chown XXX_UTILISATEUR_LINUX_XXX:XXX_UTILISATEUR_LINUX_XXX /home/XXX_UTILISATEUR_LINUX_XXX/.ssh/authorized_keys
+sudo chmod 600 /home/XXX_UTILISATEUR_LINUX_XXX/.ssh/authorized_keys
+sudo ssh-keygen -lf /home/XXX_UTILISATEUR_LINUX_XXX/.ssh/authorized_keys
 ```
 
 Comparer l’empreinte affichée avec celle du fichier public sur le PC :
@@ -461,7 +478,7 @@ ssh-keygen -lf "$env:USERPROFILE\.ssh\id_ed25519.pub"
 Depuis PowerShell :
 
 ```powershell
-ssh -i "$env:USERPROFILE\.ssh\id_ed25519" XXXXX@192.168.1.14
+ssh -i "$env:USERPROFILE\.ssh\id_ed25519" XXX_UTILISATEUR_LINUX_XXX@192.168.1.14
 ```
 
 Ouvrir une seconde session pour le test et conserver la session
@@ -489,6 +506,7 @@ désactivée et la connexion SSH directe en `root` est désactivée.
   mobile 4G/5G du téléphone.
 - Les clés publiques et jetons privés ne sont pas reproduits dans ce document.
 
+<a id="etape-tests-externes"></a>
 ## 9. Tester l’accès depuis le réseau mobile
 
 ### Résultat observé dans ce laboratoire
@@ -512,7 +530,7 @@ mais ne permet pas de relire l’adresse testée.
    téléphone, puis lancer :
 
    ```powershell
-   ssh -i "$env:USERPROFILE\.ssh\id_ed25519" XXXXX@bensup2vinci.materielsgaming.com
+   ssh -i "$env:USERPROFILE\.ssh\id_ed25519" XXX_UTILISATEUR_LINUX_XXX@bensup2vinci.materielsgaming.com
    ```
 
 4. Pour un contrôle Ping depuis plusieurs régions, ouvrir `https://check-host.net`,
@@ -527,6 +545,7 @@ mais ne permet pas de relire l’adresse testée.
 Un test effectué sur le même Wi-Fi que le serveur ne valide pas le chemin
 depuis Internet.
 
+<a id="etape-k3s"></a>
 ## 10. Comprendre et vérifier le cluster K3s
 
 K3s est la distribution légère de Kubernetes utilisée dans le laboratoire.
@@ -592,7 +611,7 @@ rôles `control-plane,etcd`, en version `v1.37.2+k3s1`.
 Avant de rendre le dépôt public :
 
 - conserver les adresses IP privées du laboratoire, mais remplacer son IP
-  publique par `<ADRESSE_PUBLIC>` si elle apparaît ;
+  publique par `XXX_IP_PUBLIQUE_XXX` si elle apparaît ;
 - ne pas publier de nom de compte réel, courriel, mot de passe, clé privée,
   phrase secrète ou jeton ;
 - vérifier qu’aucune clé privée, phrase secrète, mot de passe, jeton K3s ou
