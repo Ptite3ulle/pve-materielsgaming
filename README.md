@@ -58,6 +58,7 @@ La **Livebox Orange** est la box Internet. Le **HPE** est le serveur physique.
 Ubuntu.
 
 ```mermaid
+%%{init: {"flowchart": {"useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 40, "padding": 28}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart TB
     Internet["Internet"] --> Livebox["Livebox Orange<br/>192.168.1.1"]
     Livebox -->|"Ethernet LAN"| PVE
