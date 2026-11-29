@@ -1,40 +1,4 @@
 (() => {
-  function colorizePlaceholders() {
-    const codeElements = document.querySelectorAll(".content code");
-    const pattern = /(XXX_[A-Z0-9_]+_XXX|XXXXX)/g;
-
-    for (const code of codeElements) {
-      const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
-      const textNodes = [];
-      while (walker.nextNode()) textNodes.push(walker.currentNode);
-
-      for (const node of textNodes) {
-        pattern.lastIndex = 0;
-        if (!pattern.test(node.nodeValue)) continue;
-        pattern.lastIndex = 0;
-
-        const fragment = document.createDocumentFragment();
-        let lastIndex = 0;
-        for (const match of node.nodeValue.matchAll(pattern)) {
-          if (match.index > lastIndex) {
-            fragment.append(node.nodeValue.slice(lastIndex, match.index));
-          }
-          const placeholder = document.createElement("span");
-          placeholder.className = "placeholder";
-          placeholder.textContent = match[0];
-          fragment.append(placeholder);
-          lastIndex = match.index + match[0].length;
-        }
-        if (lastIndex < node.nodeValue.length) {
-          fragment.append(node.nodeValue.slice(lastIndex));
-        }
-        node.replaceWith(fragment);
-      }
-    }
-  }
-
-  colorizePlaceholders();
-
   const stepIds = [
     "etape-proxmox",
     "etape-vm",

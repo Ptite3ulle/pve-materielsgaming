@@ -10,7 +10,7 @@
 [Profil GitHub](https://github.com/Ptite3ulle) ·
 [Dépôt du projet](https://github.com/Ptite3ulle/pve-materielsgaming)
 
-[Ouvrir le tutoriel mis en page - menu fixe et placeholders colorés](https://ptite3ulle.github.io/pve-materielsgaming/)
+[Ouvrir le tutoriel avec son menu de navigation](https://ptite3ulle.github.io/pve-materielsgaming/)
 
 [![Infrastructure](https://img.shields.io/badge/INFRASTRUCTURE-PASS-brightgreen)](https://ptite3ulle.github.io/pve-materielsgaming/guide/#architecture-laboratoire)
 [![K3s](https://img.shields.io/badge/K3S-3%2F3_READY-brightgreen)](https://ptite3ulle.github.io/pve-materielsgaming/guide/#etape-k3s)
@@ -58,31 +58,29 @@ La **Livebox Orange** est la box Internet. Le **HPE** est le serveur physique.
 Ubuntu.
 
 ```mermaid
-flowchart TB
-    Internet[Internet / réseau mobile] --> Livebox[Livebox Orange]
-    Livebox -->|Câble Ethernet LAN| PVE
-    Livebox -->|NAT/PAT TCP 22, 80, 443| Web
+flowchart LR
+    Internet["Internet"] --> Livebox["Livebox Orange<br/>192.168.1.1"]
+    Livebox -->|"Ethernet LAN"| PVE
 
     subgraph HPE["Serveur physique HPE"]
         PVE["Proxmox VE<br/>192.168.1.10"]
         subgraph VMs["VM hébergées par Proxmox"]
-            Web["VM - Serveur Web et accès SSH pour l’atelier<br/>ubuntu-web - 192.168.1.14<br/>Nginx + HTTPS"]
-            K1["VM - Nœud K3s<br/>k3s-1 - 192.168.1.11"]
-            K2["VM - Nœud K3s<br/>k3s-2 - 192.168.1.12"]
-            K3["VM - Nœud K3s<br/>k3s-3 - 192.168.1.13"]
+            direction TB
+            Web["ubuntu-web<br/>192.168.1.14"]
+            subgraph K3s["Cluster K3s - trois VM"]
+                direction LR
+                K1["k3s-1<br/>192.168.1.11"]
+                K2["k3s-2<br/>192.168.1.12"]
+                K3["k3s-3<br/>192.168.1.13"]
+            end
         end
-        PVE --> Web
-        PVE --> K1
-        PVE --> K2
-        PVE --> K3
-        K1 --- K2
-        K2 --- K3
-        K3 --- K1
+        PVE --> VMs
     end
-
-    Admin["Poste d’administration"] -. "SSH par clé et tunnel vers Proxmox" .-> Web
-    Web -. "tunnel vers l’interface 8006" .-> PVE
 ```
+
+La Livebox redirige les ports TCP 22, 80 et 443 vers `ubuntu-web`. L’interface
+Proxmox (port 8006) n’est pas exposée sur Internet ; l’administration utilise
+un tunnel SSH.
 
 | Élément | Adresse privée | Rôle |
 |---|---|---|

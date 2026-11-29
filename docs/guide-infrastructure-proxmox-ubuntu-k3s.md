@@ -7,10 +7,10 @@
 > `XXX_PHRASE_SECRETE_XXX`.
 >
 > **Placeholders à remplacer :**
-> <span class="placeholder"><code>XXX_IP_PUBLIQUE_XXX</code></span> : IPv4 publique de la connexion.<br>
-> <span class="placeholder"><code>XXX_UTILISATEUR_LINUX_XXX</code></span> : nom du compte Linux sur la VM.<br>
-> <span class="placeholder"><code>XXX_PHRASE_SECRETE_XXX</code></span> : phrase secrète de la clé privée SSH. Ne pas la publier.<br>
-> <span class="placeholder"><code>XXX_COMMENTAIRE_CLE_XXX</code></span> : étiquette facultative associée à la clé SSH.
+> `XXX_IP_PUBLIQUE_XXX` : IPv4 publique de la connexion.<br>
+> `XXX_UTILISATEUR_LINUX_XXX` : nom du compte Linux sur la VM.<br>
+> `XXX_PHRASE_SECRETE_XXX` : phrase secrète de la clé privée SSH. Ne pas la publier.<br>
+> `XXX_COMMENTAIRE_CLE_XXX` : étiquette facultative associée à la clé SSH.
 
 ## Sommaire
 
@@ -48,31 +48,29 @@ Le serveur HPE est raccordé directement à la Livebox Orange par câble Etherne
 Proxmox relie ensuite les VM au réseau local à l’aide de son bridge réseau.
 
 ```mermaid
-flowchart TB
-    Internet[Internet / réseau mobile] --> Livebox[Livebox Orange]
-    Livebox -->|Câble Ethernet| Proxmox
-    Livebox -->|NAT/PAT TCP 22, 80, 443| Web
+flowchart LR
+    Internet["Internet"] --> Livebox["Livebox Orange<br/>192.168.1.1"]
+    Livebox -->|"Ethernet LAN"| Proxmox
 
     subgraph HPE["Serveur physique HPE"]
         Proxmox["Proxmox VE<br/>192.168.1.10"]
         subgraph VMs["VM hébergées par Proxmox"]
-            Web["VM - Serveur Web et accès SSH pour l’atelier<br/>ubuntu-web - 192.168.1.14<br/>Nginx + HTTPS"]
-            K1["VM - Nœud K3s<br/>k3s-1 - 192.168.1.11"]
-            K2["VM - Nœud K3s<br/>k3s-2 - 192.168.1.12"]
-            K3["VM - Nœud K3s<br/>k3s-3 - 192.168.1.13"]
+            direction TB
+            Web["ubuntu-web<br/>192.168.1.14"]
+            subgraph K3s["Cluster K3s - trois VM"]
+                direction LR
+                K1["k3s-1<br/>192.168.1.11"]
+                K2["k3s-2<br/>192.168.1.12"]
+                K3["k3s-3<br/>192.168.1.13"]
+            end
         end
-        Proxmox --> Web
-        Proxmox --> K1
-        Proxmox --> K2
-        Proxmox --> K3
-        K1 --- K2
-        K2 --- K3
-        K3 --- K1
+        Proxmox --> VMs
     end
-
-    Admin["PC d’administration"] -->|SSH par clé / tunnel| Web
-    Web -. "Tunnel vers l’interface Proxmox 8006" .-> Proxmox
 ```
+
+La Livebox redirige les ports TCP 22, 80 et 443 vers `ubuntu-web`. L’interface
+Proxmox (port 8006) n’est pas exposée sur Internet ; l’administration utilise
+un tunnel SSH.
 
 Les réglages de ressources ci-dessous sont ceux des trois VM K3s du laboratoire,
 pas une règle universelle pour toutes les VM.

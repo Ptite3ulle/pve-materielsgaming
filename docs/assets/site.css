@@ -179,11 +179,6 @@ a:hover { text-decoration-thickness: 2px; }
   line-height: 1.5;
 }
 .content code { font-size: .92em; }
-.content .placeholder,
-.content code .placeholder {
-  color: #cf222e;
-  font-weight: 700;
-}
 
 .content blockquote {
   margin-left: 0;
