@@ -37,15 +37,15 @@ Proxmox jusqu’aux contrôles du serveur Web, de SSH et du cluster K3s.
 
 > [!IMPORTANT]
 > Les adresses privées du laboratoire sont conservées. L’adresse publique est
-> remplacée par 🔴 <span style="color:#cf222e"><code>XXX_IP_PUBLIQUE_XXX</code></span>.
+> remplacée par <img src="docs/images/placeholder-ip-publique.svg" alt="XXX_IP_PUBLIQUE_XXX" height="18">.
 > Les identifiants et secrets utilisent des placeholders explicites.
 
 **Repères à remplacer dans les commandes :**
 
-- 🔴 <span style="color:#cf222e"><code>XXX_IP_PUBLIQUE_XXX</code></span> : adresse IPv4 publique du laboratoire.
-- 🔴 <span style="color:#cf222e"><code>XXX_UTILISATEUR_LINUX_XXX</code></span> : nom du compte Linux créé sur la VM.
-- 🔴 <span style="color:#cf222e"><code>XXX_PHRASE_SECRETE_XXX</code></span> : phrase secrète de la clé SSH ; ne jamais la publier.
-- 🔴 <span style="color:#cf222e"><code>XXX_COMMENTAIRE_CLE_XXX</code></span> : étiquette descriptive facultative donnée à la clé SSH.
+<img src="docs/images/placeholder-ip-publique.svg" alt="XXX_IP_PUBLIQUE_XXX" height="18"> : adresse IPv4 publique du laboratoire.<br>
+<img src="docs/images/placeholder-utilisateur-linux.svg" alt="XXX_UTILISATEUR_LINUX_XXX" height="18"> : nom du compte Linux créé sur la VM.<br>
+<img src="docs/images/placeholder-phrase-secrete.svg" alt="XXX_PHRASE_SECRETE_XXX" height="18"> : phrase secrète de la clé SSH ; ne jamais la publier.<br>
+<img src="docs/images/placeholder-commentaire-cle.svg" alt="XXX_COMMENTAIRE_CLE_XXX" height="18"> : étiquette descriptive facultative donnée à la clé SSH.
 
 ## Architecture réelle
 
