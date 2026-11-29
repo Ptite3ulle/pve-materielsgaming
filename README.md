@@ -1,10 +1,11 @@
 <div align="center">
 
-# Projet Cloud — Materielsgaming
+# Projet Cloud - Materielsgaming
 
-### Infrastructure systèmes & réseaux · tutoriel et dossier de preuves
+### Infrastructure systèmes & réseaux - tutoriel et dossier de preuves
 
-**B3 SRC 2026–2027 · Sup de Vinci**
+**Benoît C.**  
+**B3 SRC 2026-2027 - Sup de Vinci**
 
 [Profil GitHub](https://github.com/Ptite3ulle) ·
 [Dépôt du projet](https://github.com/Ptite3ulle/pve-materielsgaming)
@@ -17,23 +18,34 @@
 </div>
 
 <p align="center">
-  <sub>Menu du tutoriel — chaque lien ouvre directement l’étape correspondante</sub>
+  <sub>Menu du tutoriel - chaque lien ouvre directement l’étape correspondante</sub>
 </p>
 
 ---
 
 ## Présentation
 
-Ce dépôt explique, pas à pas, la mise en place du laboratoire Materielsgaming :
-du serveur HPE et de Proxmox jusqu’aux tests Web, SSH et K3s réalisés depuis le
-réseau local et Internet.
+> **Atelier en cours** - Nous allons réaliser ensemble, étape par étape, la mise
+> en place de l’infrastructure Materielsgaming. Le tutoriel sert de fil
+> conducteur : chaque manipulation est expliquée, puis vérifiée avec le résultat
+> attendu et les preuves disponibles.
+
+Ce dossier accompagne l’atelier, du raccordement du HPE et de l’installation de
+Proxmox jusqu’aux contrôles du serveur Web, de SSH et du cluster K3s.
 
 **Installer → Raccorder → Sécuriser → Tester → Vérifier**
 
 > [!IMPORTANT]
 > Les adresses privées du laboratoire sont conservées. L’adresse publique est
-> remplacée par `XXX_IP_PUBLIQUE_XXX`. Les identifiants et secrets utilisent des
-> placeholders explicites, par exemple `XXX_UTILISATEUR_LINUX_XXX`.
+> remplacée par 🔴 <span style="color:#cf222e"><code>XXX_IP_PUBLIQUE_XXX</code></span>.
+> Les identifiants et secrets utilisent des placeholders explicites.
+
+**Repères à remplacer dans les commandes :**
+
+- 🔴 <span style="color:#cf222e"><code>XXX_IP_PUBLIQUE_XXX</code></span> : adresse IPv4 publique du laboratoire.
+- 🔴 <span style="color:#cf222e"><code>XXX_UTILISATEUR_LINUX_XXX</code></span> : nom du compte Linux créé sur la VM.
+- 🔴 <span style="color:#cf222e"><code>XXX_PHRASE_SECRETE_XXX</code></span> : phrase secrète de la clé SSH ; ne jamais la publier.
+- 🔴 <span style="color:#cf222e"><code>XXX_COMMENTAIRE_CLE_XXX</code></span> : étiquette descriptive facultative donnée à la clé SSH.
 
 ## Architecture réelle
 
@@ -50,10 +62,10 @@ flowchart TB
     subgraph HPE["Serveur physique HPE"]
         PVE["Proxmox VE<br/>192.168.1.10"]
         subgraph VMs["VM hébergées par Proxmox"]
-            Web["ubuntu-web<br/>192.168.1.14<br/>Nginx, HTTPS, SSH"]
-            K1["k3s-1<br/>192.168.1.11"]
-            K2["k3s-2<br/>192.168.1.12"]
-            K3["k3s-3<br/>192.168.1.13"]
+            Web["VM - Serveur Web et accès SSH pour l’atelier<br/>ubuntu-web - 192.168.1.14<br/>Nginx + HTTPS"]
+            K1["VM - Nœud K3s<br/>k3s-1 - 192.168.1.11"]
+            K2["VM - Nœud K3s<br/>k3s-2 - 192.168.1.12"]
+            K3["VM - Nœud K3s<br/>k3s-3 - 192.168.1.13"]
         end
         PVE --> Web
         PVE --> K1
@@ -72,10 +84,10 @@ flowchart TB
 |---|---|---|
 | Livebox Orange | `192.168.1.1` | Passerelle et redirections NAT/PAT |
 | Serveur HPE / Proxmox VE | `192.168.1.10` | Hôte physique et hyperviseur |
-| `k3s-1` | `192.168.1.11` | Nœud K3s |
-| `k3s-2` | `192.168.1.12` | Nœud K3s |
-| `k3s-3` | `192.168.1.13` | Nœud K3s |
-| `ubuntu-web` | `192.168.1.14` | Serveur Web et accès SSH |
+| `k3s-1` | `192.168.1.11` | VM - Nœud K3s |
+| `k3s-2` | `192.168.1.12` | VM - Nœud K3s |
+| `k3s-3` | `192.168.1.13` | VM - Nœud K3s |
+| `ubuntu-web` | `192.168.1.14` | VM - Serveur Web et accès SSH pour l’atelier |
 
 ## Menu du tutoriel
 

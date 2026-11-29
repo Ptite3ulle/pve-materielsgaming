@@ -5,6 +5,12 @@
 > notée `XXX_IP_PUBLIQUE_XXX`. Les identifiants et valeurs secrètes utilisent
 > des placeholders explicites, par exemple `XXX_UTILISATEUR_LINUX_XXX` ou
 > `XXX_PHRASE_SECRETE_XXX`.
+>
+> **Placeholders à remplacer :**
+> - 🔴 <span style="color:#cf222e"><code>XXX_IP_PUBLIQUE_XXX</code></span> : IPv4 publique de la connexion.
+> - 🔴 <span style="color:#cf222e"><code>XXX_UTILISATEUR_LINUX_XXX</code></span> : nom du compte Linux sur la VM.
+> - 🔴 <span style="color:#cf222e"><code>XXX_PHRASE_SECRETE_XXX</code></span> : phrase secrète de la clé privée SSH. Ne pas la publier.
+> - 🔴 <span style="color:#cf222e"><code>XXX_COMMENTAIRE_CLE_XXX</code></span> : étiquette facultative associée à la clé SSH.
 
 ## Sommaire
 
@@ -31,11 +37,11 @@ quatre machines virtuelles Ubuntu :
 
 | Machine | Adresse privée | Rôle |
 | --- | --- | --- |
-| Proxmox | `192.168.1.10` | Hyperviseur et gestion des VM |
-| `k3s-1` | `192.168.1.11` | Premier serveur K3s et initialisation du cluster |
-| `k3s-2` | `192.168.1.12` | Deuxième serveur K3s |
-| `k3s-3` | `192.168.1.13` | Troisième serveur K3s |
-| `ubuntu-web` | `192.168.1.14` | Serveur Web Nginx et point d’entrée SSH |
+| Serveur physique HPE / Proxmox | `192.168.1.10` | Hôte physique et hyperviseur |
+| VM - Nœud K3s `k3s-1` | `192.168.1.11` | Premier nœud du cluster |
+| VM - Nœud K3s `k3s-2` | `192.168.1.12` | Deuxième nœud du cluster |
+| VM - Nœud K3s `k3s-3` | `192.168.1.13` | Troisième nœud du cluster |
+| VM - Serveur Web `ubuntu-web` | `192.168.1.14` | Serveur Web et accès SSH pour l’atelier |
 
 La passerelle du réseau local est `192.168.1.1`.
 Le serveur HPE est raccordé directement à la Livebox Orange par câble Ethernet.
@@ -50,10 +56,10 @@ flowchart TB
     subgraph HPE["Serveur physique HPE"]
         Proxmox["Proxmox VE<br/>192.168.1.10"]
         subgraph VMs["VM hébergées par Proxmox"]
-            Web["ubuntu-web<br/>192.168.1.14<br/>Nginx + HTTPS + SSH"]
-            K1["k3s-1<br/>192.168.1.11<br/>K3s + etcd"]
-            K2["k3s-2<br/>192.168.1.12<br/>K3s + etcd"]
-            K3["k3s-3<br/>192.168.1.13<br/>K3s + etcd"]
+            Web["VM - Serveur Web et accès SSH pour l’atelier<br/>ubuntu-web - 192.168.1.14<br/>Nginx + HTTPS"]
+            K1["VM - Nœud K3s<br/>k3s-1 - 192.168.1.11"]
+            K2["VM - Nœud K3s<br/>k3s-2 - 192.168.1.12"]
+            K3["VM - Nœud K3s<br/>k3s-3 - 192.168.1.13"]
         end
         Proxmox --> Web
         Proxmox --> K1
@@ -281,7 +287,7 @@ vers HTTPS ont également été configurés et vérifiés (étape 7).
 
 ### Résultat observé dans ce laboratoire
 
-Le nom `bensup2vinci.materielsgaming.com` a été comparé à l’adresse IPv4 publique
+Le nom `XXXXXsup2vinci.materielsgaming.com` a été comparé à l’adresse IPv4 publique
 observée depuis `ubuntu-web`. Les deux correspondaient. L’adresse publique est
 notée `XXX_IP_PUBLIQUE_XXX` dans le guide.
 
@@ -304,7 +310,7 @@ notée `XXX_IP_PUBLIQUE_XXX` dans le guide.
 5. Vérifier la résolution DNS depuis un terminal :
 
    ```bash
-   dig +short bensup2vinci.materielsgaming.com
+   dig +short XXXXXsup2vinci.materielsgaming.com
    ```
 
    L’adresse renvoyée doit correspondre à l’adresse WAN affichée par la Livebox.
@@ -312,7 +318,7 @@ notée `XXX_IP_PUBLIQUE_XXX` dans le guide.
 Exemple de message, à compléter sans publier ses informations personnelles :
 
 > Bonjour Yug, peux-tu créer l’enregistrement DNS
-> `bensup2vinci.materielsgaming.com` de type `A` vers `XXX_IP_PUBLIQUE_XXX` ?
+> `XXXXXsup2vinci.materielsgaming.com` de type `A` vers `XXX_IP_PUBLIQUE_XXX` ?
 > Merci.
 
 **Confidentialité :** l’IP publique de la connexion est remplacée par
@@ -361,7 +367,7 @@ sudo nano /etc/nginx/sites-available/default
 ```
 
 Dans Nano, remplacer `server_name _;` par
-`server_name bensup2vinci.materielsgaming.com;`, enregistrer
+`server_name XXXXXsup2vinci.materielsgaming.com;`, enregistrer
 avec **Ctrl+O**, Entrée, puis quitter avec **Ctrl+X**. Tester et recharger Nginx :
 
 ```bash
@@ -373,7 +379,7 @@ Le test `nginx -t` doit indiquer que la syntaxe est correcte et que le test est
 réussi. Ensuite, lancer Certbot :
 
 ```bash
-sudo certbot --nginx --redirect -d bensup2vinci.materielsgaming.com
+sudo certbot --nginx --redirect -d XXXXXsup2vinci.materielsgaming.com
 ```
 
 Dans cette commande, `--nginx` demande à Certbot de configurer le serveur Nginx,
@@ -391,10 +397,10 @@ recevoir ces courriels. Ne jamais publier cette adresse.
 nécessaire à la sélection du certificat :
 
 ```bash
-curl -I --resolve bensup2vinci.materielsgaming.com:80:127.0.0.1 \
-  http://bensup2vinci.materielsgaming.com
-curl -I --resolve bensup2vinci.materielsgaming.com:443:127.0.0.1 \
-  https://bensup2vinci.materielsgaming.com
+curl -I --resolve XXXXXsup2vinci.materielsgaming.com:80:127.0.0.1 \
+  http://XXXXXsup2vinci.materielsgaming.com
+curl -I --resolve XXXXXsup2vinci.materielsgaming.com:443:127.0.0.1 \
+  https://XXXXXsup2vinci.materielsgaming.com
 ```
 
 La première commande a renvoyé `301 Moved Permanently` avec une destination en
@@ -524,13 +530,13 @@ mais ne permet pas de relire l’adresse testée.
 
 1. Couper le Wi-Fi du téléphone et activer les données 4G/5G.
 2. Dans le navigateur, ouvrir
-   `http://bensup2vinci.materielsgaming.com` et vérifier la redirection vers
-   `https://bensup2vinci.materielsgaming.com` avec le cadenas.
+   `http://XXXXXsup2vinci.materielsgaming.com` et vérifier la redirection vers
+   `https://XXXXXsup2vinci.materielsgaming.com` avec le cadenas.
 3. Pour tester SSH avec un ordinateur, le connecter au partage mobile du
    téléphone, puis lancer :
 
    ```powershell
-   ssh -i "$env:USERPROFILE\.ssh\id_ed25519" XXX_UTILISATEUR_LINUX_XXX@bensup2vinci.materielsgaming.com
+   ssh -i "$env:USERPROFILE\.ssh\id_ed25519" XXX_UTILISATEUR_LINUX_XXX@XXXXXsup2vinci.materielsgaming.com
    ```
 
 4. Pour un contrôle Ping depuis plusieurs régions, ouvrir `https://check-host.net`,
