@@ -54,7 +54,7 @@ Le serveur HPE est raccordé directement à la Livebox Orange par câble Etherne
 Proxmox relie ensuite les VM au réseau local à l’aide de son bridge réseau.
 
 ```mermaid
-%%{init: {"flowchart": {"useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 40, "padding": 28}, "themeVariables": {"fontSize": "18px"}}}%%
+%%{init: {"flowchart": {"useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 42, "padding": 32, "diagramPadding": 38}, "themeVariables": {"fontSize": "24px"}}}%%
 flowchart TB
     Internet["Internet"] --> Livebox["Livebox Orange<br/>192.168.1.1"]
     Livebox -->|"Ethernet LAN"| Proxmox
